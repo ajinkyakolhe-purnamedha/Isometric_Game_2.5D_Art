@@ -12,7 +12,7 @@ export const PROP_DATA = {
         x: 0.35, y: 0.74,
         scale: 0.45,
         originY: 0.9,
-        tooltip: 'Public Well — Mohenjo-daro had over 700 wells, more than any contemporary city'
+        tooltip: 'Royal Elephant — Elephants were prized in the Maurya Empire for transport, warfare, and royal ceremonies'
     },
     'grain-sacks': {
         x: 0.61, y: 0.78,
