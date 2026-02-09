@@ -24,6 +24,12 @@ node --check aitihasika/src/scenes/UIScene.js
 
 # Deploy
 vercel --cwd aitihasika
+
+# Asset generation (requires GEMINI_API_KEY env var)
+pip install -r aitihasika/scripts/requirements.txt
+python aitihasika/scripts/generate_assets.py status          # Check progress
+python aitihasika/scripts/generate_assets.py 0 --count 5     # Stage 0: style anchor
+python aitihasika/scripts/generate_assets.py accept 0 3      # Accept iteration 003
 ```
 
 The game loads Phaser 3.80.1 from CDN. Must use a local server (`npx serve`, etc.) — ES modules don't work over `file://`.
