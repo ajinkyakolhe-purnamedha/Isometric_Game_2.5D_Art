@@ -2,6 +2,7 @@ import { NPC_DATA } from '../data/npcs.js';
 import { PROP_DATA } from '../data/props.js';
 import { COLLECTIBLE_DATA } from '../data/collectibles.js';
 import { SaveSystem } from '../systems/SaveSystem.js';
+import { GeminiChat } from '../systems/GeminiChat.js';
 
 export class VillageScene extends Phaser.Scene {
     constructor() {
@@ -24,6 +25,9 @@ export class VillageScene extends Phaser.Scene {
         this.knowledgePoints = 0;
         this.collectedItems = [];  // IDs of items already picked up
         this.talkedTo = {};        // { npcKey: true } — tracks if knowledge was awarded
+
+        // Gemini chat
+        this.geminiChat = new GeminiChat();
     }
 
     create() {
@@ -110,6 +114,12 @@ export class VillageScene extends Phaser.Scene {
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) this.saveGameState();
         });
+
+        // -- GEMINI CHAT: try loading saved API key --
+        this.geminiChat.loadApiKey();
+
+        // -- ESCAPE KEY (for exiting chat) --
+        this.escKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
     }
 
     // ---------- PLACEMENT ----------
@@ -478,7 +488,7 @@ export class VillageScene extends Phaser.Scene {
         }
 
         const uiScene = this.scene.get('UIScene');
-        uiScene.showDialogue(npcKey, 0);
+        uiScene.showDialogue(npcKey);
     }
 
     advanceDialogue() {
@@ -494,10 +504,7 @@ export class VillageScene extends Phaser.Scene {
         const npc = NPC_DATA[this.currentNpcKey];
         this.dialogueIndex++;
 
-        if (this.dialogueIndex < npc.dialogue.length) {
-            const uiScene = this.scene.get('UIScene');
-            uiScene.showDialogue(this.currentNpcKey, this.dialogueIndex);
-        } else if (this.dialogueIndex === npc.dialogue.length) {
+        if (this.dialogueIndex === 1) {
             // Show historical fact
             const uiScene = this.scene.get('UIScene');
             uiScene.showFact(this.currentNpcKey);
@@ -512,22 +519,96 @@ export class VillageScene extends Phaser.Scene {
                     this.collectedItems.length
                 );
             }
-
-            this.dialogueIndex++;
+        } else if (this.dialogueIndex === 2) {
+            // After fact — enter chat mode if Gemini is available
+            const chatEnabled = npc.chatEnabled !== false;
+            if (chatEnabled && this.geminiChat.ready) {
+                const uiScene = this.scene.get('UIScene');
+                uiScene.enterChatMode(this.currentNpcKey);
+                this.dialogueIndex++;  // prevent re-entry
+            } else if (chatEnabled && !this.geminiChat.keyPromptShown) {
+                this.promptForGeminiKey();
+                this.dialogueIndex++;
+            } else {
+                this.closeDialogue();
+            }
         } else {
             this.closeDialogue();
         }
     }
 
     closeDialogue() {
+        const uiScene = this.scene.get('UIScene');
+
+        // If chat mode is active, clean up chat UI
+        if (uiScene.chatMode) {
+            uiScene.chatMode = false;
+            uiScene.chatNpcKey = null;
+            uiScene.chatResponseText = null;
+            uiScene.chatLoading = false;
+            if (uiScene.loadingTween) {
+                uiScene.loadingTween.destroy();
+                uiScene.loadingTween = null;
+            }
+            if (uiScene.chatInputElement) {
+                uiScene.chatInputElement.style.display = 'none';
+                uiScene.chatInputElement.value = '';
+                uiScene.chatInputElement.blur();
+            }
+            this.game.input.keyboard.enabled = true;
+        }
+
         this.dialogueActive = false;
         this.currentNpcKey = null;
         this.dialogueIndex = 0;
-        const uiScene = this.scene.get('UIScene');
         uiScene.hideDialogue();
 
         // Auto-save after dialogue
         this.saveGameState();
+    }
+
+    promptForGeminiKey() {
+        this.geminiChat.keyPromptShown = true;
+
+        const modal = document.getElementById('api-key-modal');
+        const input = document.getElementById('api-key-input');
+        const submitBtn = document.getElementById('api-key-submit');
+        const skipBtn = document.getElementById('api-key-skip');
+        if (!modal) { this.closeDialogue(); return; }
+
+        // Disable Phaser keyboard while modal is open
+        this.game.input.keyboard.enabled = false;
+        modal.classList.add('visible');
+        input.value = '';
+        setTimeout(() => input.focus(), 100);
+
+        const close = () => {
+            modal.classList.remove('visible');
+            this.game.input.keyboard.enabled = true;
+            submitBtn.removeEventListener('click', onSubmit);
+            skipBtn.removeEventListener('click', onSkip);
+            input.removeEventListener('keydown', onKeydown);
+            this.closeDialogue();
+        };
+
+        const onSubmit = () => {
+            const key = input.value.trim();
+            if (key) {
+                this.geminiChat.initialize(key);
+            }
+            close();
+        };
+
+        const onSkip = () => close();
+
+        const onKeydown = (e) => {
+            if (e.key === 'Enter') onSubmit();
+            else if (e.key === 'Escape') onSkip();
+        };
+
+        submitBtn.addEventListener('click', onSubmit);
+        skipBtn.addEventListener('click', onSkip);
+        input.addEventListener('keydown', onKeydown);
     }
 
     // ---------- SAVE / LOAD ----------
@@ -624,11 +705,15 @@ export class VillageScene extends Phaser.Scene {
                 this.player.anims.play('idle-' + dir, true);
             }
 
-            // Advance dialogue
-            if (Phaser.Input.Keyboard.JustDown(this.spaceKey) ||
-                Phaser.Input.Keyboard.JustDown(this.enterKey) ||
-                Phaser.Input.Keyboard.JustDown(this.eKey)) {
-                this.advanceDialogue();
+            // In chat mode, input is handled by HTML element — don't advance dialogue
+            const uiScene2 = this.scene.get('UIScene');
+            if (!uiScene2.chatMode) {
+                // Advance dialogue
+                if (Phaser.Input.Keyboard.JustDown(this.spaceKey) ||
+                    Phaser.Input.Keyboard.JustDown(this.enterKey) ||
+                    Phaser.Input.Keyboard.JustDown(this.eKey)) {
+                    this.advanceDialogue();
+                }
             }
         }
 

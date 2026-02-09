@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>AItihasika — Indus Valley, 2500 BC</title>
+    <title>AItihasika — Maurya Marketplace</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
 
@@ -100,22 +100,185 @@
             font-size: 12px;
             letter-spacing: 1px;
         }
+
+        #chat-input {
+            display: none;
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            padding: 10px 16px;
+            background: rgba(26, 18, 7, 0.95);
+            border: 2px solid #8B7355;
+            border-radius: 4px;
+            color: #e8dcc8;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 15px;
+            outline: none;
+            z-index: 200;
+            letter-spacing: 0.5px;
+        }
+
+        #chat-input::placeholder {
+            color: #6b5a3e;
+            font-style: italic;
+        }
+
+        #chat-input:focus {
+            border-color: #d4a853;
+            box-shadow: 0 0 12px rgba(212, 168, 83, 0.3);
+        }
+
+        /* API Key Modal */
+        #api-key-modal {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(26, 18, 7, 0.85);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #api-key-modal.visible {
+            display: flex;
+        }
+
+        .api-key-box {
+            background: #1a1207;
+            border: 2px solid #8B7355;
+            border-radius: 6px;
+            padding: 28px 32px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(139, 115, 85, 0.4);
+        }
+
+        .api-key-box h2 {
+            font-family: 'Cinzel', serif;
+            color: #d4a853;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .api-key-box p {
+            color: #8B7355;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .api-key-box a {
+            color: #4285F4;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .api-key-box a:hover {
+            text-decoration: underline;
+        }
+
+        #api-key-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: #2a1f10;
+            border: 2px solid #3d2e1a;
+            border-radius: 4px;
+            color: #e8dcc8;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        #api-key-input:focus {
+            border-color: #d4a853;
+        }
+
+        #api-key-input::placeholder {
+            color: #6b5a3e;
+            font-style: italic;
+        }
+
+        .api-key-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .api-key-buttons button {
+            font-family: 'Cinzel', serif;
+            font-size: 13px;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        #api-key-submit {
+            background: linear-gradient(180deg, #d4a853, #8B7355);
+            color: #1a1207;
+            font-weight: 700;
+        }
+
+        #api-key-submit:hover {
+            box-shadow: 0 0 12px rgba(212, 168, 83, 0.5);
+        }
+
+        #api-key-skip {
+            background: transparent;
+            color: #6b5a3e;
+            border: 1px solid #3d2e1a;
+        }
+
+        #api-key-skip:hover {
+            border-color: #6b5a3e;
+        }
     </style>
 </head>
 <body>
     <div id="game-container">
         <div id="loading-screen">
-            <h1>Mohenjo-daro</h1>
-            <div class="subtitle">Indus Valley &middot; circa 2500 BC</div>
+            <h1>Maurya Marketplace</h1>
+            <div class="subtitle">Golden Age of India</div>
             <div class="loading-bar-container">
                 <div class="loading-bar-fill" id="loading-bar"></div>
             </div>
-            <div id="loading-text">Preparing the village...</div>
+            <div id="loading-text">Preparing the marketplace...</div>
         </div>
-        <div id="controls-hint">WASD / Arrows to move &middot; E or Click to interact &middot; Space to advance &middot; I for inventory</div>
+        <input type="text" id="chat-input" placeholder="Ask a question about life in the marketplace..." autocomplete="off" />
+
+        <div id="api-key-modal">
+            <div class="api-key-box">
+                <h2>&#10024; Free Conversation</h2>
+                <p>Chat freely with NPCs powered by <strong>Gemini AI</strong>.<br>
+                Enter your free API key to unlock this feature.</p>
+                <p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free Gemini API key &rarr;</a></p>
+                <input type="text" id="api-key-input" placeholder="Paste your Gemini API key here..." autocomplete="off" />
+                <div class="api-key-buttons">
+                    <button id="api-key-submit">Activate</button>
+                    <button id="api-key-skip">Skip for now</button>
+                </div>
+            </div>
+        </div>
+        <div id="controls-hint">WASD / Arrows to move &middot; E or Click to interact &middot; Space to advance &middot; Escape to leave &middot; I for inventory</div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "@google/genai": "https://esm.sh/@google/genai@1.40.0"
+        }
+    }
+    </script>
     <script type="module" src="src/main.js"></script>
 </body>
 </html>

@@ -9,8 +9,8 @@ import { UIScene } from './scenes/UIScene.js';
 const config = {
     type: Phaser.AUTO,
     parent: 'game-container',
-    width: 1024,
-    height: 564,
+    width: 640,
+    height: 360,
     pixelArt: true,
     antialias: false,
     roundPixels: true,

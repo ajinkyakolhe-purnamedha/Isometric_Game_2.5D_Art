@@ -6,6 +6,7 @@ export const NPC_DATA = {
         name: 'Vasudeva the Merchant',
         x: 0.16, y: 0.74,
         scale: 0.40,
+        chatEnabled: true,
         dialogue: [
             "Welcome to Mohenjo-daro's marketplace, traveler!",
             "We trade pottery, beads, and copper tools with cities along the Indus.",
@@ -20,6 +21,7 @@ export const NPC_DATA = {
         name: 'Kamala the Potter',
         x: 0.68, y: 0.55,
         scale: 0.40,
+        chatEnabled: true,
         dialogue: [
             "Good day! Come see my work — the finest painted pottery in the city.",
             "I use a potter's wheel to shape the clay, then paint these geometric patterns by hand.",
@@ -34,6 +36,7 @@ export const NPC_DATA = {
         name: 'Acharya Sindhu',
         x: 0.19, y: 0.90,
         scale: 0.40,
+        chatEnabled: true,
         dialogue: [
             "Ah, a curious soul. Sit with me a moment, young one.",
             "This city was planned with great care — straight streets, brick houses, drainage beneath every lane.",
@@ -49,6 +52,7 @@ export const NPC_DATA = {
         name: 'Arjun',
         x: 0.49, y: 0.90,
         scale: 0.38,
+        chatEnabled: true,
         dialogue: [
             "Hey! You look like you're from far away. Are you from Harappa?",
             "Look at this toy cart I made! My father carved the wheels from clay.",
